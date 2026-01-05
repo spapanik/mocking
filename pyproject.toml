@@ -1,14 +1,12 @@
 [build-system]
 requires = [
-    "phosphorus>=0.10",
+    "uv_build>=0.11,<0.14",
 ]
-build-backend = "phosphorus.construction.api"
+build-backend = "uv_build"
 
 [project]
 name = "mocking"
-dynamic = [
-    "version",
-]
+version = "1!1.0.0"
 
 authors = [
     { name = "Stephanos Kuma", email = "stephanos@kuma.ai" },
@@ -26,11 +24,10 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
-    "License :: OSI Approved :: BSD License",
     "Intended Audience :: Developers",
 ]
 
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [project.urls]
 repository = "https://github.com/spapanik/mocking"
@@ -38,27 +35,20 @@ repository = "https://github.com/spapanik/mocking"
 [dependency-groups]
 dev = [
     "ipdb~=0.13",
-    "ipython~=8.37",
+    "ipython~=9.17",
     "ptpython~=3.0",
     { include-group = "lint" },
     { include-group = "test" },
 ]
 lint = [
-    "mypy~=1.18",  # Keep mypy for CI/CD
-    "ty~=0.0.1a21",
-    "ruff~=0.13",
-    { include-group = "test_core" },
+    "mypy~=2.4",                     # Keep mypy for CI/CD
+    "ruff~=0.16",
+    "ty~=1.0",
+    { include-group = "test" },
 ]
 test = [
-    "pytest-cov~=7.0",
-    { include-group = "test_core" },
+    "pytest~=9.1",
 ]
-test_core = [
-    "pytest~=9.0",
-]
-
-[tool.phosphorus.dynamic.version]
-file = "src/mocking/__version__.py"
 
 [tool.mypy]
 # Keep mypy for CI/CD
@@ -94,7 +84,7 @@ disallow_any_decorated = false # mock.MagicMock is Any
 src = [
     "src",
 ]
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
@@ -102,6 +92,7 @@ select = [
 ]
 ignore = [
     "C901",   # Adding a limit to complexity is too arbitrary
+    "CPY001", # Use only a project copyright
     "COM812", # Avoid conflicts with the formatter
     "D10",    # Not everything needs a docstring
     "D203",   # Prefer `no-blank-line-before-class` (D211)
@@ -114,6 +105,7 @@ ignore = [
     "FBT001",  # Test arguments are handled by pytest
     "PLR2004", # Tests should contain magic number comparisons
     "S101",    # Pytest needs assert statements
+    "SLF001",  # Tests need to access private members for coverage
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
@@ -133,7 +125,10 @@ split-on-trailing-comma = false
 [tool.pytest]
 minversion = "9.0"
 strict = true
-addopts = ["-ra", "-v"]
+addopts = [
+    "-ra",
+    "-v",
+]
 testpaths = [
     "tests",
 ]
