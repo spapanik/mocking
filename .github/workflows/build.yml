@@ -1,6 +1,4 @@
 name: build
-permissions:
-  contents: read
 
 on:
   push:
@@ -10,12 +8,18 @@ on:
     branches:
       - main
 
+concurrency:
+  group: github-build
+  cancel-in-progress: true
+
 env:
   PYTHONUTF8: 1
 
 jobs:
   build-python:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -24,22 +28,18 @@ jobs:
           - macos-latest
           - windows-latest
         python-version:
-          - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
+          - "3.15"
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v5
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v6
+        uses: actions/checkout@v7.0.1
+      - name: Set up yamk
+        uses: ./.github/actions/setup
         with:
-          enable-cache: false
           python-version: ${{ matrix.python-version }}
-      - name: Install cli tools
-        run: |
-          uv tool install yamk
       - name: Build the project
         run: |
           yam -e build

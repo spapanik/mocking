@@ -1,14 +1,12 @@
 [build-system]
 requires = [
-    "phosphorus>=0.10",
+    "uv_build>=0.11,<0.15",
 ]
-build-backend = "phosphorus.construction.api"
+build-backend = "uv_build"
 
 [project]
 name = "mocking"
-dynamic = [
-    "version",
-]
+version = "1!1.0.0"
 
 authors = [
     { name = "Stephanos Kuma", email = "stephanos@kuma.ai" },
@@ -26,11 +24,10 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
-    "License :: OSI Approved :: BSD License",
     "Intended Audience :: Developers",
 ]
 
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [project.urls]
 repository = "https://github.com/spapanik/mocking"
@@ -38,63 +35,25 @@ repository = "https://github.com/spapanik/mocking"
 [dependency-groups]
 dev = [
     "ipdb~=0.13",
-    "ipython~=8.37",
+    "ipython~=9.17",
     "ptpython~=3.0",
     { include-group = "lint" },
     { include-group = "test" },
 ]
 lint = [
-    "mypy~=1.18",  # Keep mypy for CI/CD
-    "ty~=0.0.1a21",
-    "ruff~=0.13",
-    { include-group = "test_core" },
+    "ruff~=0.17",
+    "ty~=1.0",
+    { include-group = "test" },
 ]
 test = [
-    "pytest-cov~=7.0",
-    { include-group = "test_core" },
+    "pytest~=9.1",
 ]
-test_core = [
-    "pytest~=9.0",
-]
-
-[tool.phosphorus.dynamic.version]
-file = "src/mocking/__version__.py"
-
-[tool.mypy]
-# Keep mypy for CI/CD
-check_untyped_defs = true
-disallow_any_decorated = true
-disallow_any_explicit = true
-disallow_any_expr = false          # many builtins are Any
-disallow_any_generics = true
-disallow_any_unimported = true
-disallow_incomplete_defs = true
-disallow_subclassing_any = true
-disallow_untyped_calls = true
-disallow_untyped_decorators = true
-disallow_untyped_defs = true
-extra_checks = true
-ignore_missing_imports = true
-no_implicit_reexport = true
-show_column_numbers = true
-show_error_codes = true
-strict_equality = true
-warn_redundant_casts = true
-warn_return_any = true
-warn_unused_configs = true
-warn_unused_ignores = true
-warn_unreachable = true
-
-[[tool.mypy.overrides]]
-# Keep mypy for CI/CD
-module = "tests.*"
-disallow_any_decorated = false # mock.MagicMock is Any
 
 [tool.ruff]
 src = [
     "src",
 ]
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
@@ -102,6 +61,7 @@ select = [
 ]
 ignore = [
     "C901",   # Adding a limit to complexity is too arbitrary
+    "CPY001", # Use only a project copyright
     "COM812", # Avoid conflicts with the formatter
     "D10",    # Not everything needs a docstring
     "D203",   # Prefer `no-blank-line-before-class` (D211)
@@ -114,6 +74,7 @@ ignore = [
     "FBT001",  # Test arguments are handled by pytest
     "PLR2004", # Tests should contain magic number comparisons
     "S101",    # Pytest needs assert statements
+    "SLF001",  # Tests need to access private members for coverage
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
@@ -130,10 +91,36 @@ forced-separate = [
 ]
 split-on-trailing-comma = false
 
+[tool.ty.rules]
+blanket-ignore-comment = "warn"
+disjoint-cast = "warn"
+division-by-zero = "warn"
+dynamic-function-decorator-return = "warn"
+invalid-legacy-positional-parameter = "warn"
+mismatched-enum-name = "warn"
+mismatched-namedtuple-name = "warn"
+mismatched-sentinel-name = "warn"
+missing-direct-dependency = "warn"
+missing-override-decorator = "ignore"  # upgrade: py312
+missing-type-argument = "warn"
+non-exhaustive-match = "warn"
+possibly-missing-attribute = "warn"
+possibly-missing-import = "warn"
+possibly-unresolved-reference = "warn"
+redundant-condition-strict = "warn"
+truthiness-test-of-none-union = "warn"
+unsound-assignment = "warn"
+unsound-return = "warn"
+unsound-yield = "warn"
+unsupported-dynamic-base = "warn"
+
 [tool.pytest]
 minversion = "9.0"
 strict = true
-addopts = ["-ra", "-v"]
+addopts = [
+    "-ra",
+    "-v",
+]
 testpaths = [
     "tests",
 ]
